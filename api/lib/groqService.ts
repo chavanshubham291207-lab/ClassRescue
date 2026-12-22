@@ -60,53 +60,62 @@ async function callGroqChat(
   temperature = 0.2
 ): Promise<string> {
   const { apiKey, baseUrl, model } = getGroqConfig();
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30000);
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
 
-  try {
-    const response = await fetch(`${baseUrl}/chat/completions`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiKey}`,
-      },
-      body: JSON.stringify({ model, messages, temperature }),
-      signal: controller.signal,
-    });
+    try {
+      const response = await fetch(`${baseUrl}/chat/completions`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify({ model, messages, temperature }),
+        signal: controller.signal,
+      });
 
-    clearTimeout(timeout);
+      clearTimeout(timeout);
 
-    if (response.status === 401 || response.status === 403) {
-      throw new GroqServiceError('Invalid or unauthorized GROQ_API_KEY.', response.status, 'INVALID_KEY');
+      if (response.status === 401 || response.status === 403) {
+        throw new GroqServiceError('Invalid or unauthorized GROQ_API_KEY.', response.status, 'INVALID_KEY');
+      }
+      if (response.status === 429) {
+        throw new GroqServiceError('Groq API rate limit exceeded. Please retry shortly.', 429, 'RATE_LIMIT');
+      }
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        throw new GroqServiceError(`Groq API error (${response.status}): ${errText.slice(0, 200)}`, 502, 'API_ERROR');
+      }
+
+      const rawText = await response.text();
+      console.info(`[Groq] status=${response.status} model=${model} body_len=${rawText.length}`);
+
+      if (!rawText || !rawText.trim()) {
+        throw new GroqServiceError('Groq API returned an empty response body.', 502, 'MALFORMED_RESPONSE');
+      }
+
+      const data = JSON.parse(rawText) as { choices?: Array<{ message?: { content?: string } }> };
+      const content = data?.choices?.[0]?.message?.content;
+      if (!content || typeof content !== 'string') {
+        throw new GroqServiceError('Groq API returned an empty or malformed message.', 502, 'MALFORMED_RESPONSE');
+      }
+
+      return content;
+    } catch (err: unknown) {
+      clearTimeout(timeout);
+      if (err instanceof GroqServiceError) throw err;
+      const msg = err instanceof Error ? err.message : 'Network error';
+      const cause = err instanceof Error && 'cause' in err ? String((err as { cause?: unknown }).cause) : '';
+      console.error(`[Groq] attempt=${attempt} network error: ${msg} ${cause}`);
+      if (attempt < 2) {
+        await new Promise((r) => setTimeout(r, 400));
+        continue;
+      }
+      throw new GroqServiceError(`Network failure calling Groq API: ${msg}`, 504, 'NETWORK_ERROR');
     }
-    if (response.status === 429) {
-      throw new GroqServiceError('Groq API rate limit exceeded. Please retry shortly.', 429, 'RATE_LIMIT');
-    }
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      throw new GroqServiceError(`Groq API error (${response.status}): ${errText.slice(0, 200)}`, 502, 'API_ERROR');
-    }
-
-    const rawText = await response.text();
-    console.info(`[Groq] status=${response.status} model=${model} body_len=${rawText.length}`);
-
-    if (!rawText || !rawText.trim()) {
-      throw new GroqServiceError('Groq API returned an empty response body.', 502, 'MALFORMED_RESPONSE');
-    }
-
-    const data = JSON.parse(rawText) as { choices?: Array<{ message?: { content?: string } }> };
-    const content = data?.choices?.[0]?.message?.content;
-    if (!content || typeof content !== 'string') {
-      throw new GroqServiceError('Groq API returned an empty or malformed message.', 502, 'MALFORMED_RESPONSE');
-    }
-
-    return content;
-  } catch (err: unknown) {
-    clearTimeout(timeout);
-    if (err instanceof GroqServiceError) throw err;
-    const msg = err instanceof Error ? err.message : 'Network error';
-    throw new GroqServiceError(`Network failure calling Groq API: ${msg}`, 504, 'NETWORK_ERROR');
   }
+  throw new GroqServiceError('Network failure calling Groq API.', 504, 'NETWORK_ERROR');
 }
 
 export function validateParsedDisruption(raw: unknown): ParsedDisruption {
