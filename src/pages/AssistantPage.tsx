@@ -16,6 +16,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { useTimetable } from '../context/TimetableContext';
+import { useAuth } from '../context/AuthContext';
 import { resolveDisruption } from '../lib/schedulingEngine';
 import type { ParsedDisruption, SchedulingResult } from '../types';
 
@@ -36,6 +37,7 @@ const EXAMPLE_PROMPTS = [
 
 export function AssistantPage() {
   const { timetable, teachers, rooms, applyChanges, recordDisruption } = useTimetable();
+  const { profile } = useAuth();
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       id: 'welcome',
@@ -200,9 +202,12 @@ export function AssistantPage() {
     };
     setMessages((prev) => [...prev, userMsg]);
 
-    const timetableContext = timetable
-      .map((t) => `${t.time_slot} | ${t.class_name} | ${t.subject} | ${t.teacher_name} | ${t.room_name} (${t.status})`)
-      .join('\n');
+    const timetableContext = [
+      `User: ${profile?.full_name || 'Coordinator'} (Role: ${profile?.role || 'coordinator'}${profile?.linkedTeacherName ? `, Faculty: ${profile.linkedTeacherName}` : ''}${profile?.division ? `, Division: ${profile.division}` : ''})`,
+      `Timetable:\n${timetable.map((t) => `- ${t.time_slot} | ${t.class_name} | ${t.subject} | ${t.teacher_name} | Room ${t.room_name} (${t.status})`).join('\n')}`,
+      `Faculty Free Periods:\n${teachers.map((t) => `- ${t.name}: ${t.free_periods.length > 0 ? t.free_periods.join(', ') : 'None'}`).join('\n')}`,
+      `Rooms & Labs Free Periods:\n${rooms.map((r) => `- ${r.name} (${r.room_type}, cap ${r.capacity}): ${r.free_periods.length > 0 ? r.free_periods.join(', ') : 'None'}`).join('\n')}`,
+    ].join('\n\n');
 
     try {
       const resp = await fetch('/api/parse-disruption', {

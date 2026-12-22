@@ -16,7 +16,6 @@ import { SettingsPage } from './pages/SettingsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { BookingsPage } from './pages/BookingsPage';
 import { GrievancesPage } from './pages/GrievancesPage';
-import { CampusMapPage } from './pages/CampusMapPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -33,9 +32,45 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return <Layout>{children}</Layout>;
 }
 
+class ErrorBoundary extends React.Component<
+  { children: React.ReactNode },
+  { hasError: boolean; message: string }
+> {
+  constructor(props: { children: React.ReactNode }) {
+    super(props);
+    this.state = { hasError: false, message: '' };
+  }
+
+  static getDerivedStateFromError(error: Error) {
+    return { hasError: true, message: error.message || 'Unexpected application error' };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="min-h-screen flex items-center justify-center bg-[#F8F9FF] p-6">
+          <div className="max-w-md w-full bg-white rounded-xl border border-[#D5D9E4] p-6 shadow-sm space-y-3">
+            <h2 className="font-display text-lg font-semibold text-[#BA1A1A]">Something went wrong</h2>
+            <p className="text-sm text-[#464554]">{this.state.message}</p>
+            <button
+              type="button"
+              onClick={() => window.location.reload()}
+              className="px-4 py-2 rounded-lg bg-[#2A14B4] text-white text-sm font-semibold"
+            >
+              Reload Page
+            </button>
+          </div>
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
 export function App() {
   return (
-    <ThemeProvider>
+    <ErrorBoundary>
+      <ThemeProvider>
       <AuthProvider>
         <TimetableProvider>
         <BrowserRouter>
@@ -122,19 +157,12 @@ export function App() {
                 </ProtectedRoute>
               }
             />
-            <Route
-              path="/campus-map"
-              element={
-                <ProtectedRoute>
-                  <CampusMapPage />
-                </ProtectedRoute>
-              }
-            />
           </Routes>
         </BrowserRouter>
       </TimetableProvider>
     </AuthProvider>
     </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 

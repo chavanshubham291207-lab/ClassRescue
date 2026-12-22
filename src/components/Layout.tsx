@@ -15,7 +15,6 @@ import {
   BarChart3,
   DoorOpen,
   MessageSquareWarning,
-  MapPin,
   Sun,
   Moon,
 } from 'lucide-react';
@@ -28,7 +27,6 @@ const navItems = [
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
   { to: '/attendance', label: 'Attendance', icon: BarChart3 },
   { to: '/bookings', label: 'Room Bookings', icon: DoorOpen },
-  { to: '/campus-map', label: 'Campus Map', icon: MapPin },
   { to: '/grievances', label: 'Grievances', icon: MessageSquareWarning },
   { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle },
   { to: '/history', label: 'Change History', icon: History },

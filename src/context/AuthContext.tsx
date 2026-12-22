@@ -6,8 +6,10 @@ interface Profile {
   id: string;
   full_name: string;
   email: string;
-  role: string;
+  role: 'coordinator' | 'admin' | 'faculty' | 'student';
   department: string;
+  division?: string;
+  linkedTeacherName?: string;
 }
 
 interface AuthContextType {
@@ -67,9 +69,12 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   async function fetchProfile(userId: string, email: string) {
     if (!supabase) return;
-    const { data } = await supabase.from('profiles').select('*').eq('id', userId).single();
+    const [{ data }, { data: teacherData }] = await Promise.all([
+      supabase.from('profiles').select('*').eq('id', userId).single(),
+      supabase.from('teachers').select('name').eq('user_id', userId).maybeSingle(),
+    ]);
     if (data) {
-      setProfile(data);
+      setProfile({ ...data, linkedTeacherName: teacherData?.name });
     } else {
       setProfile({
         id: userId,
@@ -77,6 +82,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         email,
         role: 'coordinator',
         department: 'Computer Science & Engineering',
+        linkedTeacherName: teacherData?.name,
       });
     }
   }
