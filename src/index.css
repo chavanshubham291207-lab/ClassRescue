@@ -11,6 +11,7 @@
     font-family: var(--font-sans);
     background-color: #F8F9FF;
     color: #0B1C30;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   h1, h2, h3, .font-display {
@@ -21,4 +22,43 @@
     font-family: var(--font-mono);
     font-variant-numeric: tabular-nums;
   }
+}
+
+/* Global Dark Theme (Stitch Dark Palette) */
+html.dark body,
+html.dark .bg-\[\#F8F9FF\] {
+  background-color: #031427 !important;
+  color: #D3E4FE !important;
+}
+
+html.dark .bg-white {
+  background-color: #0B1C30 !important;
+}
+
+html.dark .bg-\[\#F3F6FC\] {
+  background-color: #102034 !important;
+}
+
+html.dark .bg-\[\#EEF2FF\] {
+  background-color: #1B2B3F !important;
+}
+
+html.dark .text-\[\#0B1C30\] {
+  color: #D3E4FE !important;
+}
+
+html.dark .text-\[\#464554\] {
+  color: #9FB4D0 !important;
+}
+
+html.dark .border-\[\#D5D9E4\] {
+  border-color: #26364A !important;
+}
+
+html.dark input,
+html.dark select,
+html.dark textarea {
+  background-color: #102034 !important;
+  color: #D3E4FE !important;
+  border-color: #26364A !important;
 }

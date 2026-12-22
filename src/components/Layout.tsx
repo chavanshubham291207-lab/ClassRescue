@@ -20,6 +20,7 @@ import {
   Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import { useTheme } from '../context/ThemeContext';
 
 const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -37,9 +38,9 @@ const navItems = [
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const { profile, signOut, isDemoMode } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
 
   async function handleLogout() {
     await signOut();
@@ -125,11 +126,11 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </div>
           </div>
           <button
-            onClick={() => setDarkMode((d) => !d)}
+            onClick={toggleTheme}
             className="w-full mb-2 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#464554] hover:bg-[#F3F6FC] transition-colors border border-[#D5D9E4]"
           >
-            {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-            <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
+            {theme === 'dark' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span>{theme === 'dark' ? 'Light Theme' : 'Dark Theme'}</span>
           </button>
           <button
             onClick={handleLogout}

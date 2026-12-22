@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { TimetableProvider } from './context/TimetableContext';
+import { ThemeProvider } from './context/ThemeContext';
 import { Layout } from './components/Layout';
 import { LoginPage } from './pages/LoginPage';
 import { SignupPage } from './pages/SignupPage';
@@ -34,8 +35,9 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 export function App() {
   return (
-    <AuthProvider>
-      <TimetableProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <TimetableProvider>
         <BrowserRouter>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
@@ -132,6 +134,7 @@ export function App() {
         </BrowserRouter>
       </TimetableProvider>
     </AuthProvider>
+    </ThemeProvider>
   );
 }
 
