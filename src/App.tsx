@@ -15,6 +15,7 @@ import { SettingsPage } from './pages/SettingsPage';
 import { AttendancePage } from './pages/AttendancePage';
 import { BookingsPage } from './pages/BookingsPage';
 import { GrievancesPage } from './pages/GrievancesPage';
+import { CampusMapPage } from './pages/CampusMapPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -116,6 +117,14 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <GrievancesPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/campus-map"
+              element={
+                <ProtectedRoute>
+                  <CampusMapPage />
                 </ProtectedRoute>
               }
             />

@@ -15,6 +15,9 @@ import {
   BarChart3,
   DoorOpen,
   MessageSquareWarning,
+  MapPin,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -24,6 +27,7 @@ const navItems = [
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
   { to: '/attendance', label: 'Attendance', icon: BarChart3 },
   { to: '/bookings', label: 'Room Bookings', icon: DoorOpen },
+  { to: '/campus-map', label: 'Campus Map', icon: MapPin },
   { to: '/grievances', label: 'Grievances', icon: MessageSquareWarning },
   { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle },
   { to: '/history', label: 'Change History', icon: History },
@@ -35,6 +39,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const { profile, signOut, isDemoMode } = useAuth();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [darkMode, setDarkMode] = useState(false);
 
   async function handleLogout() {
     await signOut();
@@ -119,6 +124,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
               <p className="text-xs text-[#464554] truncate">{profile?.email}</p>
             </div>
           </div>
+          <button
+            onClick={() => setDarkMode((d) => !d)}
+            className="w-full mb-2 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-medium text-[#464554] hover:bg-[#F3F6FC] transition-colors border border-[#D5D9E4]"
+          >
+            {darkMode ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+            <span>{darkMode ? 'Light Theme' : 'Dark Theme'}</span>
+          </button>
           <button
             onClick={handleLogout}
             className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-[#464554] hover:bg-[#FFDAD6]/40 hover:text-[#BA1A1A] transition-colors border border-[#D5D9E4]"
