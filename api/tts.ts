@@ -6,7 +6,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   }
 
   const apiKey = process.env.ELEVENLABS_API_KEY;
-  const voiceId = process.env.ELEVENLABS_VOICE_ID || 'Ap2b3ZnSIW7h0QbBbxCq';
+  const voiceId = process.env.ELEVENLABS_VOICE_ID || '21m00Tcm4TlvDq8ikWAM';
 
   if (!apiKey || apiKey === 'your-elevenlabs-api-key') {
     return res.status(503).json({
@@ -43,11 +43,12 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     clearTimeout(timeout);
 
-    if (response.status === 401 || response.status === 403) {
+    if (response.status === 401 || response.status === 402 || response.status === 403) {
       return res.status(response.status).json({
         ok: false,
-        code: 'INVALID_KEY',
-        error: 'Invalid or unauthorized ELEVENLABS_API_KEY.',
+        code: response.status === 402 ? 'VOICE_PLAN_RESTRICTED' : 'INVALID_KEY',
+        fallback: 'browser',
+        error: 'ElevenLabs voice unavailable on current plan. Using Browser Voice.',
       });
     }
     if (response.status === 429) {

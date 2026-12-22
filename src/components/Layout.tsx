@@ -12,6 +12,9 @@ import {
   Menu,
   X,
   ShieldCheck,
+  BarChart3,
+  DoorOpen,
+  MessageSquareWarning,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 
@@ -19,6 +22,9 @@ const navItems = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
   { to: '/timetable', label: "Today's Timetable", icon: CalendarDays },
   { to: '/assistant', label: 'AI Assistant', icon: Sparkles },
+  { to: '/attendance', label: 'Attendance', icon: BarChart3 },
+  { to: '/bookings', label: 'Room Bookings', icon: DoorOpen },
+  { to: '/grievances', label: 'Grievances', icon: MessageSquareWarning },
   { to: '/disruptions', label: 'Disruptions', icon: AlertTriangle },
   { to: '/history', label: 'Change History', icon: History },
   { to: '/resources', label: 'Teachers & Rooms', icon: Users },

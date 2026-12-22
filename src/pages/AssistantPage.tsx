@@ -52,6 +52,7 @@ export function AssistantPage() {
   const [listening, setListening] = useState(false);
   const [speaking, setSpeaking] = useState(false);
   const [voiceEnabled, setVoiceEnabled] = useState(true);
+  const [voiceProvider, setVoiceProvider] = useState<'elevenlabs' | 'browser' | ''>('');
   const [error, setError] = useState('');
   const [voiceError, setVoiceError] = useState('');
   const [aiMode, setAiMode] = useState<string>('');
@@ -70,7 +71,30 @@ export function AssistantPage() {
       audioRef.current.currentTime = 0;
       audioRef.current = null;
     }
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
     setSpeaking(false);
+  }
+
+  function speakWithBrowser(text: string) {
+    if (!('speechSynthesis' in window)) {
+      setSpeaking(false);
+      setVoiceError('Browser speech synthesis is not supported.');
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance = new SpeechSynthesisUtterance(text);
+    const hasDevanagari = /[\u0900-\u097F]/.test(text);
+    utterance.lang = hasDevanagari ? 'hi-IN' : 'en-IN';
+    const voices = window.speechSynthesis.getVoices();
+    const preferred = voices.find((v) => v.lang.startsWith(hasDevanagari ? 'hi' : 'en-IN')) || voices[0];
+    if (preferred) utterance.voice = preferred;
+    utterance.onend = () => setSpeaking(false);
+    utterance.onerror = () => setSpeaking(false);
+    setVoiceProvider('browser');
+    setSpeaking(true);
+    window.speechSynthesis.speak(utterance);
   }
 
   async function speakText(text: string) {
@@ -85,27 +109,25 @@ export function AssistantPage() {
         body: JSON.stringify({ text }),
       });
       if (!resp.ok) {
-        const errData = await resp.json().catch(() => ({}));
-        setSpeaking(false);
-        setVoiceError(errData.error || 'Voice playback unavailable.');
+        speakWithBrowser(text);
         return;
       }
       const blob = await resp.blob();
       const url = URL.createObjectURL(blob);
       const audio = new Audio(url);
       audioRef.current = audio;
+      setVoiceProvider('elevenlabs');
       audio.onended = () => {
         setSpeaking(false);
         URL.revokeObjectURL(url);
       };
       audio.onerror = () => {
-        setSpeaking(false);
         URL.revokeObjectURL(url);
+        speakWithBrowser(text);
       };
       await audio.play();
     } catch {
-      setSpeaking(false);
-      setVoiceError('Could not play voice response.');
+      speakWithBrowser(text);
     }
   }
 
@@ -318,6 +340,11 @@ export function AssistantPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
+          {voiceProvider && (
+            <span className="px-2.5 py-1 rounded-full text-xs font-semibold bg-[#EEF2FF] text-[#2A14B4]">
+              {voiceProvider === 'elevenlabs' ? 'Voice: ElevenLabs' : 'Voice: Browser Voice'}
+            </span>
+          )}
           <button
             type="button"
             onClick={() => {

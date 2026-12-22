@@ -12,6 +12,9 @@ import { DisruptionsPage } from './pages/DisruptionsPage';
 import { HistoryPage } from './pages/HistoryPage';
 import { ResourcesPage } from './pages/ResourcesPage';
 import { SettingsPage } from './pages/SettingsPage';
+import { AttendancePage } from './pages/AttendancePage';
+import { BookingsPage } from './pages/BookingsPage';
+import { GrievancesPage } from './pages/GrievancesPage';
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -89,6 +92,30 @@ export function App() {
               element={
                 <ProtectedRoute>
                   <SettingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/attendance"
+              element={
+                <ProtectedRoute>
+                  <AttendancePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/bookings"
+              element={
+                <ProtectedRoute>
+                  <BookingsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/grievances"
+              element={
+                <ProtectedRoute>
+                  <GrievancesPage />
                 </ProtectedRoute>
               }
             />
